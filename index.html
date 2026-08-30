@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="site-title">صيرنوص السعادة - فاس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* تعريف متغيرات الألوان للوضع الليلي والنهاري */
+        :root {
+            --bg-body: #0b0b0b;
+            --bg-header: rgba(20, 20, 20, 0.85);
+            --bg-card: #141414;
+            --bg-hero: linear-gradient(145deg, #141414, #1a1a1a);
+            --bg-footer: #121212;
+            --text-main: #f5f5f5;
+            --text-muted: #b0b0b0;
+            --text-sub: #c0c0c0;
+            --border-color: #262626;
+            --border-card: #222;
+            --accent-color: #ff6600;
+            --accent-hover: #e55c00;
+            --nav-link: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+        }
+
+        /* عند تفعيل الوضع النهاري عبر الكلاس في الـ html */
+        html.light-mode {
+            --bg-body: #f4f4f4;
+            --bg-header: rgba(255, 255, 255, 0.85);
+            --bg-card: #ffffff;
+            --bg-hero: linear-gradient(145deg, #ffffff, #eaeaea);
+            --bg-footer: #e4e4e4;
+            --text-main: #111111;
+            --text-muted: #555555;
+            --text-sub: #444444;
+            --border-color: #ddd;
+            --border-card: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --nav-link: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* شريط التنقل العلوي */
+        header {
+            background-color: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px var(--shadow-color);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 10px rgba(255, 102, 0, 0.3);
+        }
+
+        .logo span {
+            background: var(--accent-color);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav ul li a {
+            color: var(--nav-link);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--accent-color);
+            background: rgba(255, 102, 0, 0.1);
+        }
+
+        /* حاوية أزرار اللغات والتاغل */
+        .controls-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lang-btn {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .lang-btn:hover, .lang-btn.active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(255, 102, 0, 0.1);
+        }
+
+        /* زر التاغل (Toggle Button) */
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* قسم الشعار والعلامة */
+        .hero-home {
+            text-align: center;
+            padding: 70px 20px;
+            background: var(--bg-hero);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-home::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        }
+
+        .hero-home h1 {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-weight: 900;
+        }
+
+        .hero-home p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 35px;
+            line-height: 1.8;
+        }
+
+        /* قسم من نحن */
+        .about-content {
+            background-color: var(--bg-card);
+            padding: 50px;
+            border-radius: 20px;
+            border-right: 6px solid var(--accent-color);
+            border-top: 1px solid var(--border-card);
+            border-left: 1px solid var(--border-card);
+            border-bottom: 1px solid var(--border-card);
+            line-height: 1.9;
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        /* دعم اتجاه الحواف في اللغات الأخرى */
+        html[dir="ltr"] .about-content {
+            border-right: 1px solid var(--border-card);
+            border-left: 6px solid var(--accent-color);
+        }
+
+        .about-content h2 {
+            color: var(--accent-color);
+            margin-bottom: 25px;
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .about-content p {
+            color: var(--text-sub);
+            margin-bottom: 20px;
+            font-size: 1.15rem;
+        }
+
+        /* قسم المنيو */
+        .section-title {
+            color: var(--accent-color);
+            margin-bottom: 35px;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .menu-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-color);
+            box-shadow: 0 12px 35px rgba(255, 102, 0, 0.15);
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--accent-color);
+        }
+
+        .menu-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        /* الأزرار العامة */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background-color: var(--accent-color);
+            color: #000000;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(255, 102, 0, 0.4);
+        }
+
+        /* حاوية أزرار الواتساب (طلب ودراج) */
+        .whatsapp-section {
+            margin-top: 60px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        .whatsapp-section h3 {
+            color: var(--text-main);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .whatsapp-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: #25D366;
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 35px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .whatsapp-btn.delivery {
+            background-color: #128C7E;
+            box-shadow: 0 4px 15px rgba(18, 140, 126, 0.3);
+        }
+
+        .whatsapp-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        /* التذييل */
+        footer {
+            background-color: var(--bg-footer);
+            text-align: center;
+            padding: 25px;
+            border-top: 1px solid var(--border-card);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+            .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            nav ul {
+                gap: 10px;
+            }
+            .hero-home h1 {
+                font-size: 2.2rem;
+            }
+            .about-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الشريط العلوي والتنقل -->
+    <header>
+        <div class="logo">
+            <span>🟡</span> <span data-key="logo-text">صيرنوص السعادة</span>
+        </div>
+        <div class="nav-container">
+            <nav>
+                <ul>
+                    <li><a onclick="showSection('home')" class="nav-link active" id="link-home" data-key="nav-home">شعار وعلامة</a></li>
+                    <li><a onclick="showSection('about')" class="nav-link" id="link-about" data-key="nav-about">من نحن</a></li>
+                    <li><a onclick="showSection('menu')" class="nav-link" id="link-menu" data-key="nav-menu">Menu</a></li>
+                </ul>
+            </nav>
+            <div class="controls-container">
+                <!-- أزرار اللغات -->
+                <button onclick="changeLang('ar')" class="lang-btn active" id="btn-ar">AR</button>
+                <button onclick="changeLang('fr')" class="lang-btn" id="btn-fr">FR</button>
+                <button onclick="changeLang('en')" class="lang-btn" id="btn-en">EN</button>
+                <!-- زر تبديل الوضع (Toggle) -->
+                <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير الوضع">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى -->
+    <main>
+        <!-- 1. قسم الشعار والعلامة -->
+        <section id="home" class="section active">
+            <div class="hero-home">
+                <h1 data-key="hero-title">مرحباً بكم في صيرنوص السعادة</h1>
+                <p data-key="hero-desc">ألذ معقودة على الطريقة المغربية الأصيلة في قلب مدينة فاس. نكهة تقليدية بعيون عصرية، ساخنة ومقرمشة وتوصلك فين ما كنت!</p>
+                <button class="btn" onclick="showSection('menu')" data-key="hero-btn">اكتشف المنيو الآن</button>
+            </div>
+        </section>
+
+        <!-- 2. قسم من نحن -->
+        <section id="about" class="section">
+            <div class="about-content">
+                <h2 data-key="about-title">من نحن وقصة صيرنوص السعادة؟</h2>
+                <p data-key="about-p1"><strong>صيرنوص السعادة</strong> هو مشروع بأسلوب عصري وشعبي في مدينة فاس العتيقة، وُلد من رحم حب الأكلات البسيطة التي تجمعنا على مائدة واحدة بنكهة لا تُنسى.</p>
+                <p data-key="about-p2"><strong>الفكرة:</strong> فكرتنا بسيطة ولكنها تلامس القلب والبطن؛ تقديم "المعقودة" المغربية الشهيرة بمختلف إضافاتها اللذيذة بجودة عالية ونظافة تامة، مع خدمة توصيل سريعة تغطي مختلف أحياء مدينة فاس.</p>
+                <p data-key="about-p3">هدفنا ليس فقط إطعامك، بل إعادة ذكريات الشارع المغربي الأصيل بنكهة مميزة تجعلك تبتسم مع كل قضمـة.</p>
+            </div>
+        </section>
+
+        <!-- 3. قسم المنيو والطلبات -->
+        <section id="menu" class="section">
+            <h2 class="section-title" data-key="menu-title">القائمة (Menu)</h2>
+            
+            <div class="menu-grid">
+                <!-- وجبة 1 -->
+                <div class="menu-card">
+                    <h3 data-key="item-1-title">معقودة عادية</h3>
+                    <span class="price" data-key="item-1-price">6 دراهم + 10 توصيل</span>
+                    <a href="https://wa.me/212600000000?text=سلام،%20بغيت%20نطلب%20معقودة%20عادية" target="_blank" class="btn" data-key="order-btn">اطلبها الآن</a>
+                </div>
+
+                <!-- وجبة 2 -->
+                <div class="menu-card">
+                    <h3 data-key="item-2-title">معقودة بالبيض</h3>
+                    <span class="price" data-key="item-2-price">8 دراهم + 10 توصيل</span>
+                    <a href="https://wa.me/212600000000?text=سلام،%20بغيت%20نطلب%20معقودة%20بالبيض" target="_blank" class="btn" data-key="order-btn">اطلبها الآن</a>
+                </div>
+
+                <!-- وجبة 3 -->
+                <div class="menu-card">
+                    <h3 data-key="item-3-title">معقودة باللانشون</h3>
+                    <span class="price" data-key="item-3-price">8 دراهم + 10 توصيل</span>
+                    <a href="https://wa.me/212600000000?text=سلام،%20بغيت%20نطلب%20معقودة%20باللانشون" target="_blank" class="btn" data-key="order-btn">اطلبها الآن</a>
+                </div>
+
+                <!-- وجبة 4 -->
+                <div class="menu-card">
+                    <h3 data-key="item-4-title">معقودة بالفرماج</h3>
+                    <span class="price" data-key="item-4-price">8 دراهم + 10 توصيل</span>
+                    <a href="https://wa.me/212600000000?text=سلام،%20بغيت%20نطلب%20معقودة%20بالفرماج" target="_blank" class="btn" data-key="order-btn">اطلبها الآن</a>
+                </div>
+
+                <!-- وجبة 5 -->
+                <div class="menu-card">
+                    <h3 data-key="item-5-title">Tout Option</h3>
+                    <span class="price" data-key="item-5-price">12 درهم + 10 توصيل</span>
+                    <a href="https://wa.me/212600000000?text=سلام،%20بغيت%20نطلب%20Tout%20Option" target="_blank" class="btn" data-key="order-btn">اطلبها الآن</a>
+                </div>
+            </div>
+
+            <!-- أزرار الواتساب المخصصة للطلب والتواصل مع الدراج -->
+            <div class="whatsapp-section">
+                <h3 data-key="wa-section-title">جاهز لطلبك؟ تواصل معنا مباشرة عبر الواتساب</h3>
+                <div class="whatsapp-container">
+                    <a href="https://wa.me/212600000000?text=سلام،%20عندي%20طلبية%20بغيت%20نسول%20عليها" target="_blank" class="whatsapp-btn" data-key="wa-btn-1">
+                        💬 زر 1: للطلب المباشر مع المحل
+                    </a>
+                    <a href="https://wa.me/212611111111?text=سلام،%20بغيت%20نتواصل%20مع%20الدراج%20(Livreur)%20بخصوص%20التوصيل" target="_blank" class="whatsapp-btn delivery" data-key="wa-btn-2">
+                        🛵 زر 2: للتواصل مع الدراج (Livreur)
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- التذييل -->
+    <footer>
+        <p data-key="footer-text">© 2026 صيرنوص السعادة - فاس. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <!-- سكريبت التنقل والتاغل والترجمة -->
+    <script>
+        // قاموس الترجمات
+        const translations = {
+            ar: {
+                "site-title": "صيرنوص السعادة - فاس",
+                "logo-text": "صيرنوص السعادة",
+                "nav-home": "شعار وعلامة",
+                "nav-about": "من نحن",
+                "nav-menu": "Menu",
+                "hero-title": "مرحباً بكم في صيرنوص السعادة",
+                "hero-desc": "ألذ معقودة على الطريقة المغربية الأصيلة في قلب مدينة فاس. نكهة تقليدية بعيون عصرية، ساخنة ومقرمشة وتوصلك فين ما كنت!",
+                "hero-btn": "اكتشف المنيو الآن",
+                "about-title": "من نحن وقصة صيرنوص السعادة؟",
+                "about-p1": "صيرنوص السعادة هو مشروع بأسلوب عصري وشعبي في مدينة فاس العتيقة، وُلد من رحم حب الأكلات البسيطة التي تجمعنا على مائدة واحدة بنكهة لا تُنسى.",
+                "about-p2": "الفكرة: فكرتنا بسيطة ولكنها تلامس القلب والبطن؛ تقديم المعقودة المغربية الشهيرة بمختلف إضافاتها اللذيذة بجودة عالية ونظافة تامة، مع خدمة توصيل سريعة تغطي مختلف أحياء مدينة فاس.",
+                "about-p3": "هدفنا ليس فقط إطعامك، بل إعادة ذكريات الشارع المغربي الأصيل بنكهة مميزة تجعلك تبتسم مع كل قضمـة.",
+                "menu-title": "القائمة (Menu)",
+                "item-1-title": "معقودة عادية",
+                "item-1-price": "6 دراهم + 10 توصيل",
+                "item-2-title": "معقودة بالبيض",
+                "item-2-price": "8 دراهم + 10 توصيل",
+                "item-3-title": "معقودة باللانشون",
+                "item-3-price": "8 دراهم + 10 توصيل",
+                "item-4-title": "معقودة بالفرماج",
+                "item-4-price": "8 دراهم + 10 توصيل",
+                "item-5-title": "Tout Option",
+                "item-5-price": "12 درهم + 10 توصيل",
+                "order-btn": "اطلبها الآن",
+                "wa-section-title": "جاهز لطلبك؟ تواصل معنا مباشرة عبر الواتساب",
+                "wa-btn-1": "💬 زر 1: للطلب المباشر مع المحل",
+                "wa-btn-2": "🛵 زر 2: للتواصل مع الدراج (Livreur)",
+                "footer-text": "© 2026 صيرنوص السعادة - فاس. جميع الحقوق محفوظة."
+            },
+            fr: {
+                "site-title": "Cirenos Assada - Fès",
+                "logo-text": "Cirenos Assada",
+                "nav-home": "Accueil",
+                "nav-about": "À propos",
+                "nav-menu": "Menu",
+                "hero-title": "Bienvenue chez Cirenos Assada",
+                "hero-desc": "La meilleure Maâgouda marocaine authentique au cœur de Fès. Chaude, croustillante et livrée où que vous soyez !",
+                "hero-btn": "Découvrir le Menu",
+                "about-title": "Qui sommes-nous et l'histoire de Cirenos Assada ?",
+                "about-p1": "Cirenos Assada est un projet au style moderne et populaire dans l'ancienne médina de Fès, né de l'amour des plats simples qui nous rassemblent autour d'une table avec une saveur inoubliable.",
+                "about-p2": "L'idée : Notre concept est simple mais touche le cœur et l'estomac ; proposer la célèbre Maâgouda marocaine avec différentes garnitures délicieuses, de haute qualité et une hygiène irréprochable, avec un service de livraison rapide couvrant divers quartiers de Fès.",
+                "about-p3": "Notre objectif n'est pas seulement de vous nourrir, mais de raviver les souvenirs de la rue marocaine authentique avec une saveur unique qui vous fait sourire à chaque bouchée.",
+                "menu-title": "Menu",
+                "item-1-title": "Maâgouda Simple",
+                "item-1-price": "6 DH + 10 Livraison",
+                "item-2-title": "Maâgouda avec Œuf",
+                "item-2-price": "8 DH + 10 Livraison",
+                "item-3-title": "Maâgouda avec Mortadelle",
+                "item-3-price": "8 DH + 10 Livraison",
+                "item-4-title": "Maâgouda avec Fromage",
+                "item-4-price": "8 DH + 10 Livraison",
+                "item-5-title": "Tout Option",
+                "item-5-price": "12 DH + 10 Livraison",
+                "order-btn": "Commander",
+                "wa-section-title": "Prêt pour votre commande ? Contactez-nous directement sur WhatsApp",
+                "wa-btn-1": "💬 Bouton 1 : Commande directe avec le magasin",
+                "wa-btn-2": "🛵 Bouton 2 : Contacter le livreur",
+                "footer-text": "© 2026 Cirenos Assada - Fès. Tous droits réservés."
+            },
+            en: {
+                "site-title": "Cirenos Assada - Fes",
+                "logo-text": "Cirenos Assada",
+                "nav-home": "Home",
+                "nav-about": "About Us",
+                "nav-menu": "Menu",
+                "hero-title": "Welcome to Cirenos Assada",
+                "hero-desc": "The most delicious authentic Moroccan Maâgouda in the heart of Fes. Hot, crispy, and delivered right to your doorstep!",
+                "hero-btn": "Explore Menu",
+                "about-title": "About Us & Story of Cirenos Assada",
+                "about-p1": "Cirenos Assada is a modern and popular street-food project in the ancient medina of Fes, born out of a love for simple dishes that bring us together around a table with an unforgettable flavor.",
+                "about-p2": "The Idea: Our concept is simple yet heartwarming; serving the famous Moroccan Maâgouda with various delicious toppings, high quality, and total hygiene, backed by a fast delivery service covering all neighborhoods of Fes.",
+                "about-p3": "Our goal is not just to feed you, but to bring back the memories of authentic Moroccan street food with a unique flavor that makes you smile with every bite.",
+                "menu-title": "Menu",
+                "item-1-title": "Simple Maâgouda",
+                "item-1-price": "6 MAD + 10 Delivery",
+                "item-2-title": "Maâgouda with Egg",
+                "item-2-price": "8 MAD + 10 Delivery",
+                "item-3-title": "Maâgouda with Mortadella",
+                "item-3-price": "8 MAD + 10 Delivery",
+                "item-4-title": "Maâgouda with Cheese",
+                "item-4-price": "8 MAD + 10 Delivery",
+                "item-5-title": "Tout Option",
+                "item-5-price": "12 MAD + 10 Delivery",
+                "order-btn": "Order Now",
+                "wa-section-title": "Ready for your order? Contact us directly via WhatsApp",
+                "wa-btn-1": "💬 Button 1: Direct order with store",
+                "wa-btn-2": "🛵 Button 2: Contact Delivery Rider",
+                "footer-text": "© 2026 Cirenos Assada - Fes. All rights reserved."
+            }
+        };
+
+        function changeLang(lang) {
+            localStorage.setItem('site-lang', lang);
+            
+            // تحديث حالة الأزرار
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + lang).classList.add('active');
+
+            // تطبيق الترجمة على العناصر
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            // تغيير اتجاه الصفحة
+            if (lang === 'ar') {
+                document.documentElement.setAttribute('dir', 'rtl');
+                document.documentElement.setAttribute('lang', 'ar');
+            } else {
+                document.documentElement.setAttribute('dir', 'ltr');
+                document.documentElement.setAttribute('lang', lang);
+            }
+        }
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.classList.remove('active'));
+
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => link.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('link-' + sectionId).classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // دالة التاغل للوضع الليلي والنهاري
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggleBtn');
+            
+            html.classList.toggle('light-mode');
+            
+            if (html.classList.contains('light-mode')) {
+                btn.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                btn.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // استرجاع اختيارات الزبون عند فتح الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const btn = document.getElementById('themeToggleBtn');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode');
+                btn.textContent = '☀️';
+            } else {
+                btn.textContent = '🌙';
+            }
+
+            const savedLang = localStorage.getItem('site-lang') || 'ar';
+            changeLang(savedLang);
+        });
+    </script>
+</body>
+</html>
